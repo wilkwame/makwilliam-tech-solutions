@@ -1,6 +1,6 @@
 "use server";
 
-import { resend } from "@/lib/email";
+import { getResendClient } from "@/lib/email";
 import { z } from "zod";
 
 const contactSchema = z.object({
@@ -27,6 +27,7 @@ export async function sendContactMessage(formData: FormData) {
   if (!adminEmail) return { success: false, error: "Admin email not configured." };
 
   try {
+    const resend = getResendClient();
     await resend.emails.send({
       from: 'Makwilliam Tech Solutions <onboarding@resend.dev>',
       to: adminEmail,
