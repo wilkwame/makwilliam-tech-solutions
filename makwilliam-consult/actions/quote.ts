@@ -4,7 +4,6 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { sendCustomerAcknowledgment, sendAdminNotification } from "@/lib/email";
 
-// Define exactly what data we expect
 const quoteSchema = z.object({
   fullName: z.string().min(2, "Name is required"),
   email: z.string().email("Invalid email address"),
@@ -20,7 +19,6 @@ const quoteSchema = z.object({
 export async function submitQuoteRequest(formData: FormData) {
   const supabase = await createClient();
 
-  // Extract data from the form
   const rawData = {
     fullName: formData.get("fullName"),
     email: formData.get("email"),
@@ -33,27 +31,26 @@ export async function submitQuoteRequest(formData: FormData) {
     requirements: formData.get("requirements"),
   };
 
-  // Validate the data
   const validatedData = quoteSchema.safeParse(rawData);
-  if (!validatedData.success) {
+  if (!validatedData.success || !validatedData.data) {
     return { success: false, error: "Invalid form data. Please check your inputs." };
   }
 
-  // Generate a reference number (e.g., QT-123456)
+  const data = validatedData.data; // Assign to a variable to satisfy TypeScript
+
   const reference = `QT-${Math.floor(100000 + Math.random() * 900000)}`;
 
-  // Insert into Supabase
   const { error } = await supabase.from("quote_requests").insert({
     reference,
-    full_name: validatedData.data.fullName,
-    email: validatedData.data.email,
-    phone: validatedData.data.phone,
-    company: validatedData.data.company,
-    service_required: validatedData.data.service,
-    project_description: validatedData.data.description,
-    budget: validatedData.data.budget,
-    timeline: validatedData.data.timeline,
-    additional_requirements: validatedData.data.requirements,
+    full_name: data.fullName,
+    email: data.email,
+    phone: data.phone,
+    company: data.company,
+    service_required: data.service,
+    project_description: data.description,
+    budget: data.budget,
+    timeline: data.timeline,
+    additional_requirements: data.requirements,
   });
 
   if (error) {
@@ -61,14 +58,10 @@ export async function submitQuoteRequest(formData: FormData) {
     return { success: false, error: "Something went wrong. Please try again." };
   }
 
-  return { success: true, reference };
-
-  // ... inside submitQuoteRequest after the database insert ...
-
   // Send emails in the background
   await Promise.all([
-    sendCustomerAcknowledgment(validatedData.data.email, validatedData.data.fullName, reference, 'quote'),
-    sendAdminNotification(validatedData.data.fullName, validatedData.data.email, reference, 'quote')
+    sendCustomerAcknowledgment(data.email, data.fullName, reference, 'quote'),
+    sendAdminNotification(data.fullName, data.email, reference, 'quote')
   ]);
 
   return { success: true, reference };

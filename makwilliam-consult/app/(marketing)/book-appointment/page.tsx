@@ -47,7 +47,7 @@ export default function BookAppointmentPage() {
 
   const handleDateSelect = async (selectedDate: Date | undefined) => {
     setDate(selectedDate);
-    updateForm("time", ""); // Reset time on date change
+    updateForm("time", "");
     
     if (!selectedDate) return;
     
@@ -126,7 +126,6 @@ export default function BookAppointmentPage() {
     <div className="section-brand bg-surface-muted min-h-screen">
       <div className="container-brand max-w-5xl">
         
-        {/* Header */}
         <div className="mb-10 text-center md:text-left">
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Book a Consultation</h1>
           <p className="text-muted-foreground">Select your service, preferred slot, and details. All times are in Africa/Accra (GMT).</p>
@@ -134,10 +133,8 @@ export default function BookAppointmentPage() {
 
         <div className="grid md:grid-cols-[1fr_340px] gap-8 items-start">
           
-          {/* Left Column: Wizard Form */}
           <div className="space-y-6">
             
-            {/* Stepper Header */}
             <div className="flex items-center gap-2 mb-6">
               {[1, 2, 3].map((step) => (
                 <div key={step} className="flex items-center gap-2">
@@ -161,7 +158,6 @@ export default function BookAppointmentPage() {
 
             {error && <div className="p-3 text-sm text-red-600 bg-red-50 rounded-xl border border-red-200">{error}</div>}
 
-            {/* STEP 1: SERVICE & TYPE */}
             {currentStep === 1 && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <div className="card-brand bg-white">
@@ -206,13 +202,11 @@ export default function BookAppointmentPage() {
               </div>
             )}
 
-            {/* STEP 2: DATE & TIME */}
             {currentStep === 2 && (
               <div className="card-brand bg-white animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <h2 className="text-lg font-semibold mb-6">Select Date & Time</h2>
                 <div className="grid sm:grid-cols-2 gap-8">
                   
-                  {/* Calendar */}
                   <div>
                     <Label className="mb-3 block">Date</Label>
                     <div className="border border-border/60 rounded-2xl p-2 bg-white shadow-sm">
@@ -221,12 +215,11 @@ export default function BookAppointmentPage() {
                         selected={date}
                         onSelect={handleDateSelect}
                         disabled={(date) => date < new Date() || date.getDay() === 0 || date.getDay() === 6}
-                        initialFocus
+                        autoFocus // Changed from initialFocus to autoFocus
                       />
                     </div>
                   </div>
 
-                  {/* Time Slots */}
                   <div>
                     <Label className="mb-3 block">Available Times</Label>
                     {isLoadingTimes ? (
@@ -258,7 +251,6 @@ export default function BookAppointmentPage() {
               </div>
             )}
 
-            {/* STEP 3: DETAILS */}
             {currentStep === 3 && (
               <div className="card-brand bg-white animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <h2 className="text-lg font-semibold mb-6">Your Details</h2>
@@ -288,7 +280,6 @@ export default function BookAppointmentPage() {
               </div>
             )}
 
-            {/* Navigation Buttons */}
             <div className="flex items-center justify-between pt-2">
               <Button 
                 variant="outline" 
@@ -316,7 +307,6 @@ export default function BookAppointmentPage() {
             </div>
           </div>
 
-          {/* Right Column: Sticky Summary */}
           <div className="hidden md:block sticky top-24">
             <div className="card-brand bg-white/70 backdrop-blur-xl border-border/60 shadow-sm">
               <div className="flex items-center justify-between mb-6">

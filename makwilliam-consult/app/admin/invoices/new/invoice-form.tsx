@@ -14,6 +14,14 @@ import { Plus, Trash2, CalendarIcon, Loader2, Sparkles, LayoutTemplate } from "l
 import { createInvoice, updateInvoice } from "@/actions/invoices";
 import { cn } from "@/lib/utils";
 
+// Define a type for line items to satisfy TypeScript
+type LineItem = {
+  description: string;
+  quantity: number;
+  price: number;
+  frequency: string;
+};
+
 export function InvoiceForm({ 
   services, 
   pricingTemplates,
@@ -26,7 +34,7 @@ export function InvoiceForm({
   const router = useRouter();
   const isEditing = !!initialData;
 
-  const [items, setItems] = useState(initialData?.items || [{ description: "", quantity: 1, price: 0, frequency: "One-Time" }]);
+  const [items, setItems] = useState<LineItem[]>(initialData?.items || [{ description: "", quantity: 1, price: 0, frequency: "One-Time" }]);
   const [taxRate, setTaxRate] = useState(initialData?.tax_rate || 0);
   const [discountRate, setDiscountRate] = useState(initialData?.discount_percentage || 0);
   const [currency, setCurrency] = useState(initialData?.currency || "USD");
@@ -44,7 +52,7 @@ export function InvoiceForm({
   const [isFromPricing, setIsFromPricing] = useState(false);
 
   useEffect(() => {
-    if (isEditing) return; // Skip loading draft if editing an existing invoice
+    if (isEditing) return;
     
     const draft = sessionStorage.getItem("pricingDraft");
     if (draft) {
@@ -77,7 +85,7 @@ export function InvoiceForm({
     const template = pricingTemplates.find(t => t.id === id);
     if (template) {
       setCurrency(template.currency || "USD");
-      const newItems = [];
+      const newItems: LineItem[] = [];
       if (template.hours > 0) newItems.push({ description: "Professional Services (Labor)", quantity: template.hours, price: template.hourly_rate, frequency: "One-Time" });
       if (template.base_cost > 0) newItems.push({ description: "Materials & Custom Costs", quantity: 1, price: template.base_cost, frequency: "One-Time" });
       
@@ -102,9 +110,9 @@ export function InvoiceForm({
     const service = services.find(s => s.id === id);
     if (service) {
       setDiscountRate(service.discount_percentage || 0);
-      const serviceExists = items.some(item => item.description === service.name);
+      const serviceExists = items.some((item: LineItem) => item.description === service.name);
       if (!serviceExists) {
-        const newItem = { description: service.name, quantity: 1, price: service.price_type === 'Fixed' ? (service.price_amount || 0) : 0, frequency: "One-Time" };
+        const newItem: LineItem = { description: service.name, quantity: 1, price: service.price_type === 'Fixed' ? (service.price_amount || 0) : 0, frequency: "One-Time" };
         if (items.length === 1 && !items[0].description) setItems([newItem]);
         else setItems([newItem, ...items]);
       }
@@ -112,22 +120,22 @@ export function InvoiceForm({
   };
 
   const addItem = () => setItems([...items, { description: "", quantity: 1, price: 0, frequency: "One-Time" }]);
-  const removeItem = (index: number) => setItems(items.filter((_, i) => i !== index));
-  const updateItem = (index: number, field: string, value: string | number) => {
+  const removeItem = (index: number) => setItems(items.filter((_: LineItem, i: number) => i !== index));
+  const updateItem = (index: number, field: keyof LineItem, value: string | number) => {
     const newItems = [...items];
     newItems[index] = { ...newItems[index], [field]: value };
     setItems(newItems);
   };
 
-  const validItems = items.filter(item => item.description.trim() !== "");
-  const oneTimeItems = validItems.filter(i => i.frequency === "One-Time");
-  const oneTimeSubtotal = oneTimeItems.reduce((acc, item) => acc + (item.quantity * item.price), 0);
+  const validItems = items.filter((item: LineItem) => item.description.trim() !== "");
+  const oneTimeItems = validItems.filter((i: LineItem) => i.frequency === "One-Time");
+  const oneTimeSubtotal = oneTimeItems.reduce((acc: number, item: LineItem) => acc + (item.quantity * item.price), 0);
   const discountAmount = oneTimeSubtotal * (discountRate / 100);
   const taxableAmount = oneTimeSubtotal - discountAmount;
   const taxAmount = taxableAmount * (taxRate / 100);
   const totalDueToday = taxableAmount + taxAmount;
-  const monthlyTotal = validItems.filter(i => i.frequency === "Monthly").reduce((acc, item) => acc + (item.quantity * item.price), 0);
-  const yearlyTotal = validItems.filter(i => i.frequency === "Yearly").reduce((acc, item) => acc + (item.quantity * item.price), 0);
+  const monthlyTotal = validItems.filter((i: LineItem) => i.frequency === "Monthly").reduce((acc: number, item: LineItem) => acc + (item.quantity * item.price), 0);
+  const yearlyTotal = validItems.filter((i: LineItem) => i.frequency === "Yearly").reduce((acc: number, item: LineItem) => acc + (item.quantity * item.price), 0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -214,7 +222,6 @@ export function InvoiceForm({
       <form onSubmit={handleSubmit} className="space-y-8">
         {error && <div className="p-3 text-sm text-red-600 bg-red-50 rounded-lg border border-red-200">{error}</div>}
 
-        {/* SENDER DETAILS (Editable) */}
         <div className="space-y-4 border-b border-border pb-6">
           <h3 className="font-semibold text-lg">Sender Details</h3>
           <div className="grid sm:grid-cols-3 gap-6">
@@ -224,7 +231,6 @@ export function InvoiceForm({
           </div>
         </div>
 
-        {/* RECEIVER DETAILS (Editable) */}
         <div className="space-y-4 border-b border-border pb-6">
           <h3 className="font-semibold text-lg">Client Details</h3>
           <div className="grid sm:grid-cols-3 gap-6">
@@ -234,7 +240,6 @@ export function InvoiceForm({
           </div>
         </div>
 
-        {/* DATES & SETTINGS */}
         <div className="grid sm:grid-cols-3 gap-6">
           <div className="space-y-2">
             <Label>Currency</Label>
@@ -266,10 +271,9 @@ export function InvoiceForm({
           </div>
         </div>
 
-        {/* Line Items */}
         <div className="space-y-4 border-t border-border pt-6">
           <h3 className="font-semibold text-lg">Line Items</h3>
-          {items.map((item, index) => (
+          {items.map((item: LineItem, index: number) => (
             <div key={index} className="flex flex-col sm:flex-row gap-3 items-start sm:items-end bg-surface-muted/30 p-3 rounded-xl border border-border/50">
               <div className="flex-1 space-y-2 w-full">
                 <Label>Description</Label>
@@ -297,7 +301,6 @@ export function InvoiceForm({
           <Button type="button" variant="outline" onClick={addItem} className="mt-2 text-sm"><Plus size={16} className="mr-2" /> Add Item</Button>
         </div>
 
-        {/* Totals Section */}
         <div className="border-t border-border pt-6 flex flex-col items-end space-y-4">
           <div className="flex items-center gap-4">
             <Label className="text-muted-foreground w-32 text-right">Discount (%) on One-Time</Label>
