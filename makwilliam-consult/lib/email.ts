@@ -2,10 +2,9 @@ import { Resend } from 'resend';
 
 const FROM_EMAIL = 'Makwilliam Tech Solutions <onboarding@resend.dev>';
 
-// Lazy initialization: only create the client when actually sending an email
 let resendClient: Resend | null = null;
 
-function getResendClient(): Resend {
+export function getResendClient(): Resend {
   if (!resendClient) {
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
@@ -16,7 +15,6 @@ function getResendClient(): Resend {
   return resendClient;
 }
 
-// Helper to wrap emails in your brand design
 const emailWrapper = (content: string) => `
   <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8f9fa; padding: 40px 20px; color: #171717;">
     <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #eaeaea; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.04);">
@@ -37,8 +35,8 @@ const emailWrapper = (content: string) => `
 export async function sendCustomerAcknowledgment(email: string, name: string, reference: string, type: 'appointment' | 'quote') {
   const isQuote = type === 'quote';
   const title = isQuote ? "Quote Request Received" : "Appointment Request Received";
-  const actionText = isQuote 
-    ? "Our team is reviewing your project details and will get back to you with a tailored quotation shortly." 
+  const actionText = isQuote
+    ? "Our team is reviewing your project details and will get back to you with a tailored quotation shortly."
     : "Your booking request is currently <strong>Pending</strong> approval. You will receive another email once the administrator confirms it.";
 
   try {
@@ -208,7 +206,7 @@ END:VCALENDAR`;
         </div>
         <div style="height: 1px; background-color: #eaeaea; margin: 32px 0;"></div>
         <p style="font-size: 14px; line-height: 1.6; color: #777777; text-align: center;">
-          📎 A calendar invitation (.ics file) is attached to this email.<br/> 
+          📎 A calendar invitation (.ics file) is attached to this email.<br/>
           Click it to seamlessly add this meeting to your Google, Apple, or Outlook calendar.
         </p>
       `),
@@ -220,7 +218,7 @@ END:VCALENDAR`;
         },
       ],
     });
-    
+
     if (response.error) console.error("Resend Error:", response.error);
   } catch (error) {
     console.error("Failed to send confirmation email:", error);
