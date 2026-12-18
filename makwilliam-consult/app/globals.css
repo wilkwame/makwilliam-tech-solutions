@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  /* ============================================
+     MAKWILLIAM CONSULT — BRAND TOKENS
+     ============================================ */
+
+  /* Brand colors */
+  --color-brand-lime: #c7f33c;
+  --color-brand-lime-soft: #e1f2ae;
+  --color-brand-ink: #000000;
+  --color-brand-ink-soft: #171717;
+
+  /* Surfaces */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f5f7; 
+  
+  /* Supporting */
+  --color-muted-text: #64748b; /* Slightly darker muted text for readability */
+  --color-border-subtle: #e2e8f0;
+
+  /* ============================================
+     SEMANTIC TOKENS (used by shadcn/ui)
+     ============================================ */
+  
+  /* Thicker, cooler grey background */
+  --color-background: #eef1f6; 
+  --color-foreground: #171717;
+  
+  --color-card: #ffffff;
+  --color-card-foreground: #171717;
+  
+  --color-primary: #c7f33c;
+  --color-primary-foreground: #000000;
+  
+  --color-secondary: #f4f4f4;
+  --color-secondary-foreground: #171717;
+  
+  --color-muted: #f4f4f4;
+  --color-muted-foreground: #64748b;
+  
+  --color-accent: #e1f2ae;
+  --color-accent-foreground: #171717;
+  
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  
+  --color-border: #d1d5db; /* Slightly darker border to frame the glass */
+  --color-input: #e5e7eb;
+  --color-ring: #c7f33c;
+
+  --radius: 0.75rem;
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+
+
+  /* Replace the existing .card-brand in globals.css */
+  .card-brand {
+    @apply rounded-2xl border border-border/60 bg-white/60 backdrop-blur-md p-6 shadow-sm transition-all duration-300 ease-out;
+  }
+  
+  /* We will apply the hover effects directly to the components below */
+
+
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans relative overflow-x-hidden;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Ambient Glow 1: Lime Green Blob */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -10%;
+    left: -10%;
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(circle, rgba(199, 243, 60, 0.15) 0%, transparent 60%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Ambient Glow 2: Cool Dark Blob */
+  body::after {
+    content: "";
+    position: fixed;
+    bottom: -10%;
+    right: -10%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(23, 23, 23, 0.05) 0%, transparent 60%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-foreground font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  .container-brand {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* True Glassmorphism Card Effect */
+  .card-brand {
+    @apply rounded-2xl border border-white/60 bg-white/40 backdrop-blur-xl p-6 shadow-[0_8px_32px_rgba(0,0,0,0.04)] transition-all duration-300 hover:shadow-[0_8px_32px_rgba(0,0,0,0.08)] hover:bg-white/70;
+  }
+
+  .card-brand-flat {
+    @apply rounded-2xl border border-white/60 bg-white/40 backdrop-blur-xl p-6 shadow-[0_8px_32px_rgba(0,0,0,0.04)];
+  }
+
+  .section-brand {
+    @apply py-16 md:py-24;
+  }
+
+  .section-muted {
+    @apply bg-surface-muted/50;
+  }
+
+  .eyebrow {
+    @apply text-xs uppercase tracking-[0.18em] font-medium text-muted-foreground;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full border border-border/80 bg-white/60 backdrop-blur-md px-3 py-1 text-xs font-medium text-muted-foreground;
+  }
+}
+
+
+/* Add this to the very bottom of globals.css */
+@media print {
+  body {
+    background-color: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 2cm;
+  }
+}
+
+
+
+@media print {
+  body {
+    background-color: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    /* Forces the browser to print background colors (Black/Lime) */
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 1.5cm;
+  }
+}
