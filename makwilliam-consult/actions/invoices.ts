@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { resend } from "@/lib/email";
+import { getResendClient } from "@/lib/email";
 
 export async function createInvoice(formData: FormData) {
   const supabase = await createClient();
@@ -41,6 +41,7 @@ export async function createInvoice(formData: FormData) {
     revalidatePath("/admin/invoices");
     return { success: true };
   } catch (err: any) {
+    console.error("Unexpected error:", err);
     return { error: err.message || "Something went wrong." };
   }
 }
@@ -80,6 +81,7 @@ export async function updateInvoice(id: string, formData: FormData) {
     revalidatePath(`/admin/invoices/${id}`);
     return { success: true };
   } catch (err: any) {
+    console.error("Unexpected error:", err);
     return { error: err.message || "Something went wrong." };
   }
 }
@@ -93,8 +95,6 @@ export async function deleteInvoice(formData: FormData) {
   if (error) throw new Error(error.message);
   
   revalidatePath("/admin/invoices");
-  
-  // CRITICAL FIX: Redirect after deletion so it doesn't hang on a deleted record
   redirect("/admin/invoices");
 }
 
@@ -105,6 +105,7 @@ export async function sendInvoiceEmailWithPDF(invoiceData: any, pdfBase64: strin
     invoiceData.currency === 'GBP' ? '£' : '$';
   
   try {
+    const resend = getResendClient();
     const response = await resend.emails.send({
       from: `${invoiceData.sender_name || 'Makwilliam Tech Solutions'} <onboarding@resend.dev>`,
       to: invoiceData.client_email,
@@ -122,10 +123,12 @@ export async function sendInvoiceEmailWithPDF(invoiceData: any, pdfBase64: strin
     });
 
     if (response.error) {
+      console.error("Resend Error:", response.error);
       return { success: false, error: response.error.message };
     }
     return { success: true };
   } catch (error: any) {
+    console.error("Failed to send invoice email:", error);
     return { success: false, error: error.message || "Failed to send email." };
   }
 }
