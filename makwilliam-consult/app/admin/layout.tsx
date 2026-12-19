@@ -4,6 +4,8 @@ import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { CurrentYear } from "@/components/layout/current-year";
 import { Suspense } from "react";
 
+export const instant = false;
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
